@@ -186,3 +186,56 @@ def plot_boxplot(sensor_a, sensor_b, ax):
 
     return None
 
+# Create main() that generates data, creates a 1x3 subplot figure,
+# calls each plot function, adjusts layout, and saves as sensor_analysis.png
+# at 150 DPI with tight bounding box.
+
+def main(seed='0337'):
+    """Generate data and save scatter, histogram, and boxplot PNG files.
+
+    Parameters
+    ----------
+    seed : int or str, optional
+        Seed passed to generate_data. Default is the notebook seed string
+        ``'0337'`` (interpreted by generate_data as octal for backward
+        compatibility).
+
+    Returns
+    -------
+    None
+    """
+    import matplotlib.pyplot as plt
+
+    # Generate data
+    sensor_a, sensor_b, timestamps = generate_data(seed)
+
+    # Scatter plot
+    fig, ax = plt.subplots(figsize=(9, 4))
+    plot_scatter(sensor_a, sensor_b, timestamps, ax)
+    fig.tight_layout()
+    fig.savefig('scatter.png', dpi=150)
+    plt.close(fig)
+
+    # Histogram
+    fig, ax = plt.subplots(figsize=(8, 4))
+    plot_histogram(sensor_a, sensor_b, ax, bins=30)
+    fig.tight_layout()
+    fig.savefig('histogram.png', dpi=150)
+    plt.close(fig)
+
+    # Box plot
+    fig, ax = plt.subplots(figsize=(6, 4))
+    plot_boxplot(sensor_a, sensor_b, ax)
+    fig.tight_layout()
+    fig.savefig('boxplot.png', dpi=150)
+    plt.close(fig)
+
+    print('Saved scatter.png, histogram.png, boxplot.png')
+
+
+if __name__ == '__main__':
+    import argparse
+    parser = argparse.ArgumentParser(description='Generate sensor plots and save PNGs')
+    parser.add_argument('--seed', default='0337', help='Seed for RNG (int or string).')
+    args = parser.parse_args()
+    main(args.seed)
