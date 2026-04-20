@@ -191,7 +191,7 @@ def plot_boxplot(sensor_a, sensor_b, ax):
 # at 150 DPI with tight bounding box.
 
 def main(seed='0337'):
-    """Generate data and save scatter, histogram, and boxplot PNG files.
+    """Generate data and save a 2×2 grid with scatter, histogram, and boxplot.
 
     Parameters
     ----------
@@ -205,32 +205,47 @@ def main(seed='0337'):
     None
     """
     import matplotlib.pyplot as plt
+    import numpy as _np
 
     # Generate data
     sensor_a, sensor_b, timestamps = generate_data(seed)
 
-    # Scatter plot
-    fig, ax = plt.subplots(figsize=(9, 4))
-    plot_scatter(sensor_a, sensor_b, timestamps, ax)
-    fig.tight_layout()
-    fig.savefig('scatter.png', dpi=150)
+    # Create a 2x2 grid
+    fig, axs = plt.subplots(2, 2, figsize=(12, 9))
+    axs = axs.flatten()
+
+    # Top-left: scatter
+    plot_scatter(sensor_a, sensor_b, timestamps, axs[0])
+
+    # Top-right: histogram
+    plot_histogram(sensor_a, sensor_b, axs[1], bins=30)
+
+    # Bottom-left: boxplot
+    plot_boxplot(sensor_a, sensor_b, axs[2])
+
+    # Bottom-right: summary statistics
+    mean_a = float(_np.mean(sensor_a))
+    mean_b = float(_np.mean(sensor_b))
+    std_a = float(_np.std(sensor_a, ddof=1))
+    std_b = float(_np.std(sensor_b, ddof=1))
+    combined_mean = float(_np.mean(_np.concatenate([sensor_a, sensor_b])))
+
+    stats_text = (
+        f"Summary statistics\n\n"
+        f"Sensor A — mean: {mean_a:.2f} °C, std (n-1): {std_a:.2f} °C\n"
+        f"Sensor B — mean: {mean_b:.2f} °C, std (n-1): {std_b:.2f} °C\n"
+        f"Combined mean: {combined_mean:.2f} °C\n"
+    )
+    axs[3].axis('off')
+    axs[3].text(0.01, 0.99, stats_text, va='top', ha='left', fontsize=10, family='monospace')
+
+    # Layout and save
+    plt.tight_layout()
+    out_name = 'sensor_analysis.png'
+    fig.savefig(out_name, dpi=150, bbox_inches='tight')
     plt.close(fig)
 
-    # Histogram
-    fig, ax = plt.subplots(figsize=(8, 4))
-    plot_histogram(sensor_a, sensor_b, ax, bins=30)
-    fig.tight_layout()
-    fig.savefig('histogram.png', dpi=150)
-    plt.close(fig)
-
-    # Box plot
-    fig, ax = plt.subplots(figsize=(6, 4))
-    plot_boxplot(sensor_a, sensor_b, ax)
-    fig.tight_layout()
-    fig.savefig('boxplot.png', dpi=150)
-    plt.close(fig)
-
-    print('Saved scatter.png, histogram.png, boxplot.png')
+    print(f"Saved {out_name}")
 
 
 if __name__ == '__main__':
