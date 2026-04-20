@@ -107,3 +107,82 @@ def plot_scatter(sensor_a, sensor_b, timestamps, ax):
 
     # No explicit return; modifies ax in place
     return None
+
+def plot_histogram(sensor_a, sensor_b, ax, bins=30):
+    """Draw an overlaid histogram of two sensors on an existing Axes.
+
+    Parameters
+    ----------
+    sensor_a : array-like, shape (200,)
+        Temperature readings from Sensor A (°C). Converted to numpy.float64.
+    sensor_b : array-like, shape (200,)
+        Temperature readings from Sensor B (°C). Converted to numpy.float64.
+    ax : matplotlib.axes.Axes
+        The Axes object to draw into. Modified in place.
+    bins : int or sequence, optional
+        Number of histogram bins or bin edges (default: 30).
+
+    Returns
+    -------
+    None
+        The function modifies ``ax`` in place and returns None.
+    """
+    import numpy as _np
+
+    sensor_a = _np.asarray(sensor_a, dtype=_np.float64)
+    sensor_b = _np.asarray(sensor_b, dtype=_np.float64)
+
+    if sensor_a.shape != (200,) or sensor_b.shape != (200,):
+        raise ValueError("sensor_a and sensor_b must each have shape (200,)")
+
+    ax.hist(sensor_a, bins=bins, alpha=0.5, label='Sensor A', color='tab:blue')
+    ax.hist(sensor_b, bins=bins, alpha=0.5, label='Sensor B', color='tab:orange')
+
+    ax.set_xlabel('Temperature (°C)')
+    ax.set_ylabel('Count')
+    ax.set_title('Overlaid histogram of Sensor A and Sensor B')
+    ax.legend()
+    ax.grid(alpha=0.3)
+
+    return None
+
+
+def plot_boxplot(sensor_a, sensor_b, ax):
+    """Draw side-by-side box plots of two sensors on an existing Axes.
+
+    Parameters
+    ----------
+    sensor_a : array-like, shape (200,)
+        Temperature readings from Sensor A (°C). Converted to numpy.float64.
+    sensor_b : array-like, shape (200,)
+        Temperature readings from Sensor B (°C). Converted to numpy.float64.
+    ax : matplotlib.axes.Axes
+        The Axes object to draw into. Modified in place.
+
+    Returns
+    -------
+    None
+        The function modifies ``ax`` in place and returns None.
+    """
+    import numpy as _np
+
+    sensor_a = _np.asarray(sensor_a, dtype=_np.float64)
+    sensor_b = _np.asarray(sensor_b, dtype=_np.float64)
+
+    if sensor_a.shape != (200,) or sensor_b.shape != (200,):
+        raise ValueError("sensor_a and sensor_b must each have shape (200,)")
+
+    overall_mean = float(_np.mean(_np.concatenate([sensor_a, sensor_b])))
+
+    bp = ax.boxplot([sensor_a, sensor_b], labels=['Sensor A', 'Sensor B'], patch_artist=True,
+                    boxprops=dict(facecolor='lightblue', color='black'), medianprops=dict(color='red'))
+
+    ax.set_ylabel('Temperature (deg C)')
+    ax.set_title('Box plot — Sensor A vs Sensor B')
+    ax.axhline(overall_mean, color='gray', linestyle='--', linewidth=1,
+               label=f'Overall mean = {overall_mean:.2f} °C')
+    ax.legend()
+    ax.grid(axis='y', alpha=0.3)
+
+    return None
+
