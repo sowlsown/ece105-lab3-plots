@@ -60,3 +60,50 @@ def generate_data(seed):
 
     return sensor_a, sensor_b, timestamps
 
+def plot_scatter(sensor_a, sensor_b, timestamps, ax):
+    """Draw scatter plot of two sensors on an existing Axes.
+
+    Parameters
+    ----------
+    sensor_a : array-like, shape (200,)
+        Temperature readings from Sensor A (°C). Will be converted to
+        numpy.ndarray with dtype float64.
+    sensor_b : array-like, shape (200,)
+        Temperature readings from Sensor B (°C). Will be converted to
+        numpy.ndarray with dtype float64.
+    timestamps : array-like, shape (200,)
+        Time values in seconds corresponding to each reading. Converted to
+        numpy.ndarray with dtype float64.
+    ax : matplotlib.axes.Axes
+        The Axes object to draw into. This function modifies the Axes in
+        place and returns None.
+
+    Returns
+    -------
+    None
+        The function modifies ``ax`` in place and returns None.
+    """
+    import numpy as _np
+
+    # Convert inputs to expected numpy arrays/dtypes
+    sensor_a = _np.asarray(sensor_a, dtype=_np.float64)
+    sensor_b = _np.asarray(sensor_b, dtype=_np.float64)
+    timestamps = _np.asarray(timestamps, dtype=_np.float64)
+
+    # Basic sanity checks to match notebook expectations
+    if sensor_a.shape != (200,) or sensor_b.shape != (200,) or timestamps.shape != (200,):
+        raise ValueError("sensor_a, sensor_b, and timestamps must each have shape (200,)")
+
+    # Plot points for both sensors
+    ax.scatter(timestamps, sensor_a, color='tab:blue', alpha=0.75, s=40, label='Sensor A (°C)')
+    ax.scatter(timestamps, sensor_b, color='tab:orange', alpha=0.75, s=40, label='Sensor B (°C)')
+
+    # Labels, title, legend, grid
+    ax.set_xlabel('Time (s)')
+    ax.set_ylabel('Temperature (°C)')
+    ax.set_title('Sensor A & B Readings over Time')
+    ax.legend()
+    ax.grid(alpha=0.3)
+
+    # No explicit return; modifies ax in place
+    return None
